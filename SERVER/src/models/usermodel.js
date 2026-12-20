@@ -31,7 +31,11 @@ const userSchema = new Schema({
         enum : ['user' , 'admin'] 
     },
     problemsSolved  : {
-        type : [String] , 
+        type : [String] 
+    },
+    password : {
+        type : String, 
+        required : true 
     }
 }, {timestamps : true});
 

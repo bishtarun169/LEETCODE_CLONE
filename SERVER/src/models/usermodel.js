@@ -23,12 +23,14 @@ const userSchema = new Schema({
         immutable : true 
     },
     age : {
+        type : Number,
         min : 6 ,
         max : 80 
     },
     role : {
         type : String , 
-        enum : ['user' , 'admin'] 
+        enum : ['user' , 'admin'] ,
+        default: "user"
     },
     problemsSolved  : {
         type : [String] 

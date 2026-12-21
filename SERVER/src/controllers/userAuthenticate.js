@@ -1,15 +1,20 @@
+const {redisClient} = require("../config/redis.js") ; 
 const User = require("../models/usermodel.js") ; 
 const validateUserDetails = require('../utils/valideUserDetails.js') ; 
 const bcrypt = require('bcrypt') ; 
 const jwt = require("jsonwebtoken") ; 
 require("dotenv").config() ; 
 
+//user registration
 const register = async (req , res) =>{
 
     try
     {
         //api level validation
         validateUserDetails(req.body) ;  
+
+        //make the person whose request came through this route as a user (even if the body contains role as user since this path is for only user only)
+        req.body.role =`user` ; 
 
         //store the password in the hashed form
         req.body.password  = await bcrypt.hash(req.body.password , 10) ; 
@@ -18,7 +23,7 @@ const register = async (req , res) =>{
         const userRegisterd = await User.create(req.body) ; 
 
         //create the jwt token and send it to client 
-        const token =  jwt.sign({_id : userRegisterd._id , email_id : req.body.email_id}, process.env.JWT_SECRET_KEY , {expiresIn : 60*60 }) ; 
+        const token =  jwt.sign({_id : userRegisterd._id , role:`user` ,  email_id : req.body.email_id}, process.env.JWT_SECRET_KEY , {expiresIn : 60*60 }) ; 
         res.cookie(`token` , token , {maxAge : 60*60*1000}) ; //remove the jwt from cookie after 1hr from frontend client browser
 
         //successfull response
@@ -30,7 +35,7 @@ const register = async (req , res) =>{
     }
 }
 
-
+//user and admin login
 const login = async (req  , res)=>{
     try{
 
@@ -53,7 +58,7 @@ const login = async (req  , res)=>{
         }
 
         //create the jwt token and send it to client 
-        const token =  jwt.sign({_id : user._id , email_id : req.body.email_id}, process.env.JWT_SECRET_KEY , {expiresIn : 60*60 }) ; 
+        const token =  jwt.sign({_id : user._id ,role : user.role ,  email_id : req.body.email_id}, process.env.JWT_SECRET_KEY , {expiresIn : 60*60 }) ; 
         res.cookie(`token` , token , {maxAge : 60*60*1000}) ; //remove the jwt from cookie after 1hr from frontend client browser
 
         res.status(200).send("login successfull") ;  
@@ -64,16 +69,58 @@ const login = async (req  , res)=>{
     }
 }
 
-
+//user and admin logout 
 const logout  = async(req, res)=>{
-    try{
+    try
+    {
+        //here token sent by client has been validated by the middleware
+        const {token} = req.cookies ; 
+        
+        //get the payload from the token to get the expiry time
+        const payload = jwt.decode(token) ; 
 
+        //add the token in redis block list 
+        await redisClient.set(`token:${token}` , `blocked`) ; 
+        //expire the token at its intended invalid time 
+        await redisClient.expireAt(`token:${token}` , payload.exp) ; 
+
+        //send blank token to the client 
+        res.cookie('token' , null , {expires : new Date(Date.now()) } )  ; 
+        res.status(200).send("Logout Successfull") ; 
     }
     catch(err)
     {
-        
+        res.status(503).send('Error'+err) ; 
     }
 }
 
+//admin can carry out registering a user or a new admin using this 
+const adminRegister = async( req , res)=>{
 
-module.exports = {register , login} ; 
+   try
+    {   
+        
+        //api level validation
+        validateUserDetails(req.body) ;  
+
+        //store the password in the hashed form
+        req.body.password  = await bcrypt.hash(req.body.password , 10) ; 
+
+        //create the user and store it in the db (email is unique at db schema level so duplicate user gets blocked)
+        const adminRegistered = await User.create(req.body) ; 
+
+        //create the jwt token and send it to client 
+        const token =  jwt.sign({_id : adminRegistered._id , role:user.role ,  email_id : req.body.email_id}, process.env.JWT_SECRET_KEY , {expiresIn : 60*60 }) ; 
+        res.cookie(`token` , token , {maxAge : 60*60*1000}) ; //remove the jwt from cookie after 1hr from frontend client browser
+
+        //successfull response
+        res.status(201).send('Admin Created successfully') ; 
+    }
+    catch(err)
+    {
+        res.status(400).send(`Error : ${err}`) ; 
+    }
+}
+
+ 
+module.exports = {register , login , logout , adminRegister} ; 

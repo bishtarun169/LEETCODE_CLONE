@@ -62,7 +62,19 @@ const problemSchema = new Schema({
             }
         }
     ],
-    problemCreater : {
+    referenceSolution : [
+         {
+            language : {
+                type : String ,
+                required : true 
+            },
+            completeCode : {
+                type : String , 
+                required : true 
+            }
+        }
+    ],
+    problemCreator : {
         type : Schema.Types.ObjectId , 
         ref : "user" ,
         required : true 
@@ -73,4 +85,4 @@ const problemSchema = new Schema({
 const problem = mongoose.model("problem" , problemSchema) ; 
 
 
-module.export = problem ; 
+module.exports = problem ; 

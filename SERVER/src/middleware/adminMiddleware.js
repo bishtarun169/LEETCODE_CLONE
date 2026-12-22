@@ -51,7 +51,7 @@ const adminMiddleWare = async (req , res ,next)=>{
     
             //store the user details in the request as no further db call is required to get user details
             req.result = result ; 
-    
+            
             next() ; 
         }
         catch(err)

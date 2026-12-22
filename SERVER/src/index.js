@@ -9,6 +9,7 @@ const cookieparser = require("cookie-parser") ;
 
 //routers 
 const authRouter = require("./routes/userAuthentication.js");
+const problemRouter = require("./routes/problemCreator.js") ; 
 
 
 
@@ -21,6 +22,7 @@ app.use(cookieparser()) ;
 
 //route all user authentication api request to this router
 app.use(`/user` , authRouter) ; 
+app.use('/problem' , problemRouter) ; 
 
 
 async function initialiseConnections() {

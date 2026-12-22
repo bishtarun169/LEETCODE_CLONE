@@ -49,7 +49,7 @@ const getLanguageById = (language) => {
     return lang[language.toLowerCase().trim()];
 };
     
-
+//this utility functions is used to submit a batch of test cases to onlinecompiler.io 
 const submitBatch =  async (submission)=>{
 
             const apiRoute = "/submissions/batch" ; //onlince compiler . io route to use judge0 compatible api 
@@ -57,7 +57,7 @@ const submitBatch =  async (submission)=>{
                 method: "POST",
                 url: process.env.JUDGEO_COMPATIBLE_BASE_URL+apiRoute,
                 params: {
-                    base64_encoded: "true"
+                    base64_encoded: "false"
                 },
 
                 headers: {
@@ -82,5 +82,81 @@ const submitBatch =  async (submission)=>{
             return await fetchData();
 }
 
+//this utility function is used to submit array of tokens in order to get the status of the result of tested test cases on the server
+const submitToken = async(resultTokens)=>{
 
-module.exports= {getLanguageById , submitBatch} ; 
+   
+   
+    const waitTimePeriod = 1000 ; //time period to call fetch after all test cases have not been executed 
+    const apiRoute = "/submissions/batch" ;
+
+    const options = {
+        method: "GET",
+        url: process.env.JUDGEO_COMPATIBLE_BASE_URL+apiRoute,
+        params: {
+            tokens: resultTokens.join(","),//converting all tokens stored in array into a single string separated by comma
+            base64_encoded: "false",
+            fields: "*"
+        },
+        headers: {
+            "X-Auth-Token": process.env.ONLINECOMPILER_API_KEY,
+            "Content-Type": "application/json"
+        }
+    };
+
+    async function fetchData(){
+        try {
+            const response = await axios.request(options);
+            return response.data ; 
+        } 
+        catch(error){
+            console.error(error.response?.data || error.message);
+        }
+    }
+   
+    async function waiting(timePeriod)
+    {
+        setTimeout(()=>{
+            return 1 ; 
+        } , timePeriod) ; 
+    }
+
+    while(true) //fetch the result untill all test cases have not been executed 
+    {
+        const result =  await fetchData();
+        const isResultObtained = result.submissions.every((r)=> r.status_id>2) ;  // check each test cases gets fully executed or not ( like they should no be in queue or processing since for stauts_id<2 means theat) 
+        if(isResultObtained)
+            return result.submissions ; 
+
+        //wating functions waiting 1 second before again calling the fetchData function
+        await waiting(waitTimePeriod) ; 
+    }
+    
+};
+
+
+const getStatusDescription = (status_id)=>{
+
+    const description = {
+            1: "In Queue",
+            2: "Processing",
+            3: "Accepted",
+            4: "Wrong Answer",
+            5: "Time Limit Exceeded",
+            6: "Compilation Error",
+            7: "Runtime Error (SIGSEGV)",
+            8: "Runtime Error (SIGXFSZ)",
+            9: "Runtime Error (SIGFPE)",
+            10: "Runtime Error (SIGABRT)",
+            11: "Runtime Error (NZEC)",
+            12: "Runtime Error (Other)",
+            13: "Internal Error",
+            14: "Exec Format Error"
+    };
+
+    return description[status_id.trim()] ; 
+}
+
+
+
+module.exports= {getLanguageById , submitBatch , submitToken , getStatusDescription} ; 

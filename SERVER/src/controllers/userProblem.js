@@ -27,7 +27,7 @@ const createProblem = async (req , res)=>{
             const resultTokens = submitResult.map((value)=> value.token) ; //this returns an array of tokens sent by onlinecompiler.io
             //this contains status of each test case submission 
             const testResult = await submitToken(resultTokens) ; 
-            console.log(testResult) ; 
+        
             for(const test of testResult)
             {
                 if(test.status_id !=3) //if any test case contains status_id !=3 means for that test case some error has occured
@@ -104,7 +104,7 @@ const updateProblem = async( req , res)=>{
 
             //now for each language each test cases has been passed now we can update the problem details in the db followed by running validators and return the updated document
             const newProblem = await Problem.findByIdAndUpdate(id , {...req.body} , {runValidators : true , new : true}) ; 
-            res.status(201).send(newProblem) ;
+            res.status(201).send("Updated Problem successfully") ;
         }
         catch(err)
         {
@@ -136,7 +136,7 @@ const deleteProblem = async (req , res)=>{
 }
 
 
-const getProblemById = aysnc (req ,res)=>{
+const getProblemById = async(req ,res)=>{
     
     
     const {id} = req.params ; 
@@ -146,7 +146,7 @@ const getProblemById = aysnc (req ,res)=>{
         if(!id)
             return res.status(400).send("Missing Id") ; 
 
-        const dsaProblem = await Problem.findById(id) ; 
+        const dsaProblem = await Problem.findById(id).select('title description difficulty tags visibleTestCases startCode referenceSolution') ; 
 
         if(!dsaProblem)
                 return res.status(404).send("Problem Missing") ; 
@@ -163,10 +163,7 @@ const getAllProblem = async (req , res)=>{
     
     try
     {
-
-      
-
-        const dsaProblem = await Problem.find({}) ; 
+        const dsaProblem = await Problem.find({}).select(`title _id tags difficulty`) ; 
 
         if(!dsaProblem)
                 return res.status(404).send("Problem Missing") ; 

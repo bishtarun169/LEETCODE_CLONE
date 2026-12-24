@@ -53,8 +53,139 @@ const createProblem = async (req , res)=>{
 } ; 
 
 
+const updateProblem = async( req , res)=>{
+    
+    const {id} = req.params ; 
 
-module.exports = {createProblem} ; 
+    try
+    {
+        if(!id)
+            return res.status(400).send("Missing Id") ; 
+
+        const DSA_PROBLEM = await Problem.findById(id) ; 
+
+        if(!DSA_PROBLEM)
+            return res.status(404).send(`Problem with : ${id} doesnt Exist`) ; 
+
+        
+        const {title , description , difficulty , tags , visibleTestCases , hiddenTestCases , startCode , referenceSolution , problemCreator} = req.body ; 
+
+        
+            //for each language create a submission array so that batched submission can be sent 
+            for(const {language , completeCode } of referenceSolution)
+            {
+                    
+                const languageid = getLanguageById(language) ; 
+                const sourceCode = completeCode ; 
+                //creating the submission array so that batched submission can be done to judge0
+                const submissions = visibleTestCases.map((testCase)=>({
+                    language_id : languageid , 
+                    source_code : sourceCode ,
+                    stdin : testCase.input , 
+                    expected_output : testCase.output 
+                })) ; 
+
+                const submitResult = await submitBatch(submissions) ; //this returns an array of token for each test cases 
+            
+                const resultTokens = submitResult.map((value)=> value.token) ; //this returns an array of tokens sent by onlinecompiler.io
+                //this contains status of each test case submission 
+                const testResult = await submitToken(resultTokens) ; 
+                console.log(testResult) ; 
+                for(const test of testResult)
+                {
+                    if(test.status_id !=3) //if any test case contains status_id !=3 means for that test case some error has occured
+                    {   
+
+                        const statusDescription = getStatusDescription(status_id.to_String()) ; 
+                        return res.status(400).send(statusDescription) ; 
+                    }
+                }
+            }
+
+            //now for each language each test cases has been passed now we can update the problem details in the db followed by running validators and return the updated document
+            const newProblem = await Problem.findByIdAndUpdate(id , {...req.body} , {runValidators : true , new : true}) ; 
+            res.status(201).send(newProblem) ;
+        }
+        catch(err)
+        {
+            res.status(500).send("Error Encountered"+err) ; 
+        }
+
+}
+
+const deleteProblem = async (req , res)=>{
+    const {id} = req.params ; 
+
+    try
+    {
+
+        if(!id)
+            return res.status(400).send("Missing Id") ; 
+
+        const deletedProblem = await Problem.findByIdAndDelete(id) ; 
+
+        if(!deletedProblem)
+                return res.status(404).send("Problem Missing") ; 
+
+        res.status(201).send("Problem Deleted Successfully"); 
+    }
+    catch(err)
+    {
+        res.status(500).send("Error Encountered"+err) ; 
+    }
+}
+
+
+const getProblemById = aysnc (req ,res)=>{
+    
+    
+    const {id} = req.params ; 
+    try
+    {
+
+        if(!id)
+            return res.status(400).send("Missing Id") ; 
+
+        const dsaProblem = await Problem.findById(id) ; 
+
+        if(!dsaProblem)
+                return res.status(404).send("Problem Missing") ; 
+
+        res.status(201).send(dsaProblem); 
+    }
+    catch(err)
+    {
+        res.status(500).send("Error Encountered"+err) ; 
+    }
+}
+
+const getAllProblem = async (req , res)=>{
+    
+    try
+    {
+
+      
+
+        const dsaProblem = await Problem.find({}) ; 
+
+        if(!dsaProblem)
+                return res.status(404).send("Problem Missing") ; 
+
+        res.status(201).send(dsaProblem); 
+    }
+    catch(err)
+    {
+        res.status(500).send("Error Encountered"+err) ; 
+    }
+}
+
+const solvedAllProblemsByUser = async(req, res)=>{
+    
+}
+
+
+
+module.exports = {createProblem , updateProblem , deleteProblem , getProblemById , getAllProblem,  solvedAllProblemsByUser} ; 
 
 
 

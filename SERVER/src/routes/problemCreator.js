@@ -11,9 +11,9 @@ problemRouter.put("/:id" , adminMiddleWare ,  updateProblem) ;
 problemRouter.delete("/:id" ,adminMiddleWare ,deleteProblem) ;
 
 //these apis can be hit by any normal user( that is authenticated thereby user middleware check its authentication each time it request )
-problemRouter.get('/:id', userMiddleWare , getProblemById) ; 
+problemRouter.get('/getProblemById/:id', userMiddleWare , getProblemById) ; 
 problemRouter.get('/' , userMiddleWare,  getAllProblem) ;
-//problemRouter.get("/:userId" , userMiddleWare, solvedAllProblemsByUser) ; 
+problemRouter.get("/getsolvedProblems/:userId" , userMiddleWare, solvedAllProblemsByUser) ; 
 
 
 module.exports = problemRouter ; 

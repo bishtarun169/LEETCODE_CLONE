@@ -33,7 +33,13 @@ const userSchema = new Schema({
         default: "user"
     },
     problemsSolved  : {
-        type : [String] 
+        type : [
+            {
+                type : Schema.Types.ObjectId,
+                ref : "problem"
+            } 
+        ] ,
+        default: []
     },
     password : {
         type : String, 

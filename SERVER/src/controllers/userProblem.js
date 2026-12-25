@@ -1,4 +1,5 @@
 const Problem = require("../models/problemModel") ; 
+const User = require("../models/usermodel") ; 
 //utility functions 
 const {getLanguageById , submitBatch , submitToken , getStatusDescription} = require("../utils/problemUtility") ; 
 
@@ -177,8 +178,20 @@ const getAllProblem = async (req , res)=>{
 }
 
 const solvedAllProblemsByUser = async(req, res)=>{
-    
-}
+    try{
+        //find out the specific details of problems solve dby the user ( by populatiing the references of the solved problems)
+        const userId = req.result._id ; 
+        const user = await User.findById(userId).populate({
+            path : "problemsSolved",
+            select : "_id title difficulty tags"
+        }) ; 
+        res.status(200).send(user.problemsSolved) ;
+    }
+    catch(err)
+    {
+        res.status(500).send("Error:"+err) ; 
+    }
+}   
 
 
 

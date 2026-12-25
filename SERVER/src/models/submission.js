@@ -5,12 +5,12 @@ const {Schema} = mongoose ;
 const submissionSchema = new Schema({
   userId: {
     type: Schema.Types.ObjectId,
-    ref: 'User',
+    ref: 'user',
     required: true
   },
   problemId: {
     type: Schema.Types.ObjectId,
-    ref: 'Problem',
+    ref: 'problem',
     required: true
   },
   code: {
@@ -20,11 +20,11 @@ const submissionSchema = new Schema({
   language: {
     type: String,
     required: true,
-    enum: ['javascript', 'cpp', 'java'] 
+    enum: ['python', 'c', 'c++', 'java', 'c#', 'f#', 'go', 'rust', 'php', 'ruby', 'haskell', 'typescript', 'javascript', 'sql', 'bash', 'fortran', 'visual basic.net', 'kotlin', 'r', 'swift', 'cobol', 'perl', 'pascal', 'octave', 'assembly', 'lua', 'ocaml', 'common lisp', 'erlang', 'elixir', 'prolog', 'd', 'basic', 'dart', 'clojure', 'groovy', 'scala', 'objective-c', 'plain text']
   },
   status: {
     type: String,
-    enum: ['pending', 'accepted', 'wrong', 'error'],
+    enum: ['pending', 'In Queue', 'Processing', 'Accepted', 'Wrong Answer', 'Time Limit Exceeded', 'Compilation Error', 'Runtime Error (SIGSEGV)', 'Runtime Error (SIGXFSZ)', 'Runtime Error (SIGFPE)', 'Runtime Error (SIGABRT)', 'Runtime Error (NZEC)', 'Runtime Error (Other)', 'Internal Error', 'Exec Format Error'],
     default: 'pending'
   },
   runtime: {

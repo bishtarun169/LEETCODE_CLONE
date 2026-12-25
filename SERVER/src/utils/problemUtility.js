@@ -154,7 +154,7 @@ const getStatusDescription = (status_id)=>{
             14: "Exec Format Error"
     };
 
-    return description[status_id.trim()] ; 
+    return description[status_id] ; 
 }
 
 

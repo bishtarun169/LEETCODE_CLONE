@@ -7,41 +7,47 @@ const {getLanguageById , submitBatch , submitToken , getStatusDescription}  = re
 const submitCode = async(req , res)=>{
     
     try
-    {
+    {   
+       
         const {_problemID} = req.params ; 
         const user_id = req.result._id ; 
-        const {user_Code , language} = req.body ; 
+        const {code , language} = req.body ; 
+
 
         if(!_problemID)
-            return res.status.send("Problem Id missing") ; 
+            return res.status(400).send("Problem Id missing") ; 
         if(!user_id)
-            return res.status.send("User Id missing") ; 
-        if(!user_Code)
-            return res.status.send("User Code missing") ; 
+            return res.status(400).send("User Id missing") ; 
+        if(!code)
+            return res.status(400).send("User Code missing") ; 
         if(!language)
-            return res.status.send("Language missing") ;
+            return res.status(400).send("Language missing") ;
         
         //fetch all the test cases corresponding to the problem
         const problem = await Problem.findById(_problemID) ; //this is the problem fetched from db that the user is submitting right now  
-
+        if(!problem)
+        {
+            return res.status(400).send("Problem not present")  ; 
+        }
+        
         //store the submission of the user in the db with submission status as pending untill online compiler .io  process the user code 
         const submissionResult = await Submission.create({
             userId:user_id ,
-            problemId:_problemID ,
-            code:user_Code ,
+            problemId:problem._id ,
+            code:code ,
             language:language , 
-            testCasesPassed : 0 ,
             status : "pending" ,
+            testCasesPassed : 0 ,
             testCasesTotal : problem.hiddenTestCases.length 
         }) ; 
 
-
         //now pass the submitted code to online compiler.io to test code 
+        const languageId = getLanguageById(language) ; 
 
         //creating the submission array so that batched submission can be done to online compiler .io
         const submissions = problem.hiddenTestCases.map((testCase)=>({
-            language_id : getLanguageById(language) , 
-            source_code : user_Code ,
+            language_id : languageId,
+            source_code : code ,
             stdin : testCase.input , 
             expected_output : testCase.output 
         })) ; 
@@ -51,7 +57,7 @@ const submitCode = async(req , res)=>{
         const resultTokens = submitResult.map((value)=> value.token) ; //this returns an array of tokens sent by onlinecompiler.io
         //this contains status of each test case submission 
         const testResult = await submitToken(resultTokens) ; 
-    
+        
         //update the submission in the database from pending to succes or any error 
         let runtime = 0 ; 
         let memory = 0 ; 
@@ -63,8 +69,8 @@ const submitCode = async(req , res)=>{
         {
             if(test.status_id == 3)
             {
-                runtime += parseFloat(test.time) ; 
-                memory = max(memory , tes.memory) ; 
+                runtime += parseFloat(test.time); 
+                memory = Math.max(memory , test.memory) ; 
                 testCasesPass++ ; 
             }
             else
@@ -74,81 +80,89 @@ const submitCode = async(req , res)=>{
             }
         }
 
-
         //update the entry for the submission in the db 
         submissionResult.status = status ; 
-        submissionResult.runtime = runtime ; 
-        submissionResult.memory = memory ; 
+        submissionResult.runtime = runtime*1000 ; //as i want to store it in milli seconds
+        submissionResult.memory = (memory /1024); //as i want to store it in mb
         submissionResult.errorMessage = errorMessage ; 
         submissionResult.testCasesPassed = testCasesPass ; 
 
         await submissionResult.save() ; //save the updated entries in the db 
+       
+
+        console.log(req.result) ; 
+        if(status == getStatusDescription(3)) //if problem is solved (all test cases passed)
+        {
+            if(!req.result.problemsSolved.includes(_problemID) ) //and user has not solved this problem earlier update problem coun tof the user
+            {
+                req.result.problemsSolved.push(_problemID) ; 
+                await req.result.save() ; 
+            }
+        }
 
         res.status(201).send(submissionResult) ; 
 
     }
     catch(err)
-    {
-        res.status(500).send("Internal server Error") ; 
+    {   
+        res.status(500).send("Internal server Error"+err) ; 
     }
-}
+} ; 
+
+const runCode = async(req ,res)=>{
+    try
+    {   
+       
+        const {_problemID} = req.params ; 
+        const user_id = req.result._id ; 
+        const {code , language} = req.body ; 
 
 
-module.exports = {submitCode} ; 
+        if(!_problemID)
+            return res.status(400).send("Problem Id missing") ; 
+        if(!user_id)
+            return res.status(400).send("User Id missing") ; 
+        if(!code)
+            return res.status(400).send("User Code missing") ; 
+        if(!language)
+            return res.status(400).send("Language missing") ;
+
+        //fetch all the test cases corresponding to the problem
+        const problem = await Problem.findById(_problemID) ; //this is the problem fetched from db that the user is submitting right now  
+        if(!problem)
+        {
+            return res.status(400).send("Problem not present")  ; 
+        }
+    
+    
+        //now pass the submitted code to online compiler.io to test code 
+        const languageId = getLanguageById(language) ; 
+
+        //creating the submission array so that batched submission can be done to online compiler .io
+        const submissions = problem.visibleTestCases.map((testCase)=>({
+            language_id : languageId,
+            source_code : code ,
+            stdin : testCase.input , 
+            expected_output : testCase.output 
+        })) ; 
 
 
-// [
-//   {
-//     source_code: '#include <iostream>\n' +
-//       'using namespace std;\n' +
-//       '\n' +
-//       'class Solution {\n' +
-//       'public:\n' +
-//       '    int sum(int a, int b) {\n' +
-//       '        return a + b;\n' +
-//       '    }\n' +
-//       '};\n' +
-//       '\n' +
-//       'int main() {\n' +
-//       '    int a, b;\n' +
-//       '    cin >> a >> b;\n' +
-//       '    Solution obj;\n' +
-//       '    cout << obj.sum(a, b) << endl;\n' +
-//       '    return 0;\n' +
-//       '}',
-//     language_id: 105,
-//     stdin: '2 3',
-//     expected_output: '5',
-//     stdout: '5\n',
-//     status_id: 3,
-//     created_at: '2026-12-24T15:52:10.453Z',
-//     finished_at: '2026-12-24T15:52:11.424Z',
-//     time: '0.0233',
-//     memory: 6568,
-//     stderr: null,
-//     token: 'a8da90b2-209f-4337-8373-96d8c6a3e07f',
-//     number_of_runs: 1,
-//     cpu_time_limit: '30.0',
-//     cpu_extra_time: null,
-//     wall_time_limit: '30.0',
-//     memory_limit: 524288,
-//     stack_limit: null,
-//     max_processes_and_or_threads: 16,
-//     enable_per_process_and_thread_time_limit: false,
-//     enable_per_process_and_thread_memory_limit: false,
-//     max_file_size: null,
-//     compile_output: null,
-//     exit_code: 0,
-//     exit_signal: null,
-//     message: null,
-//     wall_time: '0.5675',
-//     compiler_options: null,
-//     command_line_arguments: null,
-//     redirect_stderr_to_stdout: false,
-//     callback_url: null,
-//     additional_files: null,
-//     enable_network: false,
-//     status: { id: 3, description: 'Accepted' },
-//     language: { id: 105, name: 'C++ (GCC 15)' }
-//   }
-// ]
+        const submitResult = await submitBatch(submissions) ; //this returns an array of token for each test cases 
+        const resultTokens = submitResult.map((value)=> value.token) ; //this returns an array of tokens sent by onlinecompiler.io
+        //this contains status of each test case submission 
+        const testResult = await submitToken(resultTokens) ; 
+        
+
+        res.status(201).send(testResult) ; 
+
+    }
+    catch(err)
+    {   
+        res.status(500).send("Internal server Error"+err) ; 
+    }
+} ; 
+
+
+module.exports = {submitCode , runCode} ; 
+
+

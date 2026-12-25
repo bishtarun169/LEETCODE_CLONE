@@ -1,8 +1,10 @@
 const {redisClient} = require("../config/redis.js") ; 
-const User = require("../models/usermodel.js") ; 
 const validateUserDetails = require('../utils/valideUserDetails.js') ; 
 const bcrypt = require('bcrypt') ; 
 const jwt = require("jsonwebtoken") ; 
+
+const User = require("../models/usermodel.js") ; 
+const Submission = require("../models/submission.js") ; 
 require("dotenv").config() ; 
 
 //user registration
@@ -122,5 +124,20 @@ const adminRegister = async( req , res)=>{
     }
 }
 
- 
-module.exports = {register , login , logout , adminRegister} ; 
+const deleteProfile = async(req , res)=>{
+    try{
+        const userId = req.result._id ; 
+
+        //delete user document 
+        await User.findByIdAndDelete(userId) ; 
+        // delete all user submitted documents -> this is done using post function defined in user schema 
+        // await Submission.deleteMany({userId}) ;
+        res.status(200).send("Deleted user Successfully") ; 
+    }
+    catch(err)
+    {
+        res.status(400).send("Error:"+err) ; 
+    }
+}
+
+module.exports = {register , login , logout , adminRegister , deleteProfile} ; 

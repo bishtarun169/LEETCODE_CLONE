@@ -48,6 +48,14 @@ const userSchema = new Schema({
 }, {timestamps : true});
 
 
+userSchema.post('findOneAndDelete', async (userInformation)=>{
+    
+    //after the user is deleted from the collection delete all of its related submission in the submission collection
+    if(userInformation)
+        await mongoose.model('submission').deleteMany({userId : userInformation._id}) ; 
+});
+
+
 const User = mongoose.model("user" , userSchema) ; 
 
 module.exports = User ; 

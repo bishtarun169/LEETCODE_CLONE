@@ -1,5 +1,6 @@
 const Problem = require("../models/problemModel") ; 
 const User = require("../models/usermodel") ; 
+const Submission = require("../models/submission") ; 
 //utility functions 
 const {getLanguageById , submitBatch , submitToken , getStatusDescription} = require("../utils/problemUtility") ; 
 
@@ -193,9 +194,25 @@ const solvedAllProblemsByUser = async(req, res)=>{
     }
 }   
 
+const getAllProblemSubmission = async(req ,res)=>{
+    try{
+        const {_problemId} = req.params ; 
+        const userId = req.result._id ; 
 
 
-module.exports = {createProblem , updateProblem , deleteProblem , getProblemById , getAllProblem,  solvedAllProblemsByUser} ; 
+        const ans = await Submission.find({userId:userId , problemId:_problemId}) ; 
+        if(ans.length == 0)
+            return res.status(200).send("No Submission") ; 
+        res.status(200).send(ans) ; 
+
+    }
+    catch(err)
+    {
+        res.status(500).send("Error"+err) ; 
+    }
+};
+
+module.exports = {createProblem , updateProblem , deleteProblem , getProblemById , getAllProblem,  solvedAllProblemsByUser , getAllProblemSubmission} ; 
 
 
 

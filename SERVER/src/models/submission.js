@@ -51,6 +51,9 @@ const submissionSchema = new Schema({
   timestamps: true
 });
 
+submissionSchema.index({userId : 1 , problemId : 1}) ; //means create indexing for userId and problemId both kept in ascending order
+// here trick : a b c combination have been indexed it means a  , ab are indexed also 
+
 
 const Submission = mongoose.model("submission" , submissionSchema) ; 
 

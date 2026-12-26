@@ -50,7 +50,10 @@ const createProblem = async (req , res)=>{
     }
     catch(err)
     {
-        res.status(400).send("Error Encountered"+err) ; 
+        console.log("Controllers.userProblem.createProblem error") ; 
+        res.status(400).json({
+            error : `Error : ${err}`
+        }) ; 
     }
 } ; 
 
@@ -110,7 +113,10 @@ const updateProblem = async( req , res)=>{
         }
         catch(err)
         {
-            res.status(500).send("Error Encountered"+err) ; 
+            console.log("Controllers.userProblem.updateProblem error") ; 
+            res.status(500).json({
+                error : `Error : ${err}`
+            }) ; 
         }
 
 }
@@ -133,7 +139,10 @@ const deleteProblem = async (req , res)=>{
     }
     catch(err)
     {
-        res.status(500).send("Error Encountered"+err) ; 
+        console.log("Controllers.userProblem.deleteProblem error") ; 
+        res.status(500).json({
+            error : `Error : ${err}`
+        }) ; 
     }
 }
 
@@ -157,7 +166,10 @@ const getProblemById = async(req ,res)=>{
     }
     catch(err)
     {
-        res.status(500).send("Error Encountered"+err) ; 
+        console.log("Controllers.userProblem.getProblemById error") ; 
+        res.status(500).json({
+            error : `Error : ${err}`
+        }) ; 
     }
 }
 
@@ -174,7 +186,10 @@ const getAllProblem = async (req , res)=>{
     }
     catch(err)
     {
-        res.status(500).send("Error Encountered"+err) ; 
+        console.log("Controllers.userProblem.getAllProblem error") ; 
+        res.status(500).json({
+            error : `Error : ${err}`
+        }) ; 
     }
 }
 
@@ -190,7 +205,10 @@ const solvedAllProblemsByUser = async(req, res)=>{
     }
     catch(err)
     {
-        res.status(500).send("Error:"+err) ; 
+        console.log("Controllers.userProblem.solvedAllProblemsByUser error") ; 
+        res.status(500).json({
+            error : `Error : ${err}`
+        }) ; 
     }
 }   
 
@@ -208,7 +226,10 @@ const getAllProblemSubmission = async(req ,res)=>{
     }
     catch(err)
     {
-        res.status(500).send("Error"+err) ; 
+        console.log("Controllers.userProblem.getAllProblemSubmission error") ; 
+        res.status(500).json({
+            error : `Error : ${err}`
+        }) ; 
     }
 };
 

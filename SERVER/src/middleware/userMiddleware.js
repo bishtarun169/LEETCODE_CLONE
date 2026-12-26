@@ -50,7 +50,10 @@ const userMiddleWare = async (req , res , next)=>{
     }
     catch(err)
     {
-        res.status(401).send("Error"+err) ; 
+        console.log("middleWare.userMiddleware.userMiddleWare error") ;
+        res.status(401).json({
+            error : `Error : ${err}`
+        }) ; 
     }
 }
 

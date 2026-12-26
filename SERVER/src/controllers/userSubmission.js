@@ -105,7 +105,10 @@ const submitCode = async(req , res)=>{
     }
     catch(err)
     {   
-        res.status(500).send("Internal server Error"+err) ; 
+        console.log("Controllers.userSubmission.submitCode error") ; 
+        res.status(500).json({
+            error : `Internal server Error${err}`
+        }) ; 
     }
 } ; 
 
@@ -158,7 +161,10 @@ const runCode = async(req ,res)=>{
     }
     catch(err)
     {   
-        res.status(500).send("Internal server Error"+err) ; 
+        console.log("Controllers.userSubmission.runCode error") ; 
+        res.status(500).json({
+            error : `Internal server Error${err}`
+        }) ; 
     }
 } ; 
 

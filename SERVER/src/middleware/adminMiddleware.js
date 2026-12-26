@@ -56,7 +56,10 @@ const adminMiddleWare = async (req , res ,next)=>{
         }
         catch(err)
         {
-            res.status(401).send("Error"+err) ; 
+            console.log("middleWare.adminMiddleware.adminMiddleWare error") ; 
+            res.status(401).json({
+                error : `Error : ${err}`
+            }) ; 
         }
 
 }

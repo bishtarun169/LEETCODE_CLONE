@@ -41,9 +41,7 @@ async function initialiseConnections() {
     catch(err)
     {
         console.log("Connection Failed\n"+err) ; 
-    }
-    
-    
+    }    
 }
 
 initialiseConnections() ; 

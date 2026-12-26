@@ -33,7 +33,10 @@ const register = async (req , res) =>{
     }
     catch(err)
     {
-        res.status(400).send(`Error : ${err}`) ; 
+         console.log("Controllers.userAuthenticate.register Controller error") ; 
+            res.status(400).json({
+                error : `Error : ${err}`
+            }) ; 
     }
 }
 
@@ -67,7 +70,10 @@ const login = async (req  , res)=>{
     }
     catch(err)
     {
-        res.status(401).send(`Error: ${err}`) ; 
+        console.log("Controllers.userAuthenticate.login Controller error") ; 
+        res.status(401).json({
+            error : `Error : ${err}`
+        }) ; 
     }
 }
 
@@ -92,7 +98,10 @@ const logout  = async(req, res)=>{
     }
     catch(err)
     {
-        res.status(503).send('Error'+err) ; 
+        console.log("Controllers.userAuthenticate.logout Controller error") ; 
+        res.status(503).json({
+            error : `Error : ${err}`
+        }) ; 
     }
 }
 
@@ -120,7 +129,10 @@ const adminRegister = async( req , res)=>{
     }
     catch(err)
     {
-        res.status(400).send(`Error : ${err}`) ; 
+        console.log("Controllers.userAuthenticate.adminRegister Controller error") ; 
+        res.status(400).json({
+            error : `Error : ${err}`
+        }) ; 
     }
 }
 
@@ -136,7 +148,10 @@ const deleteProfile = async(req , res)=>{
     }
     catch(err)
     {
-        res.status(400).send("Error:"+err) ; 
+        console.log("Controllers.userAuthenticate.DeleteProfile Controller error") ; 
+        res.status(400).json({
+            error : `Error : ${err}`
+        }) ; 
     }
 }
 

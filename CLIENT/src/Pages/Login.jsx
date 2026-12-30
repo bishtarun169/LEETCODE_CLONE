@@ -1,10 +1,67 @@
+import { useForm } from "react-hook-form";
+import { zodResolver } from "@hookform/resolvers/zod";
+import { z } from "zod";
+
+const loginSchema = z.object({
+    email_id:  z.email("Invalid email address")
+                .lowercase("Email must be in lowercase"),
+    password:  z.string()
+                .min(8, "Password must contain at least 8 characters")
+                .max(15, "Password cannot exceed 15 characters")
+                .regex(/[A-Z]/, "At least one uppercase letter is required")
+                .regex(/[a-z]/, "At least one lowercase letter is required")
+                .regex(/[0-9]/, "At least one number is required")
+                .regex(/[^A-Za-z0-9\s]/, "At least one special character is required")
+});
+
 function Login()
 {
+     const { register, handleSubmit, formState: { errors, isSubmitting } } = useForm({
+            resolver: zodResolver(loginSchema),
+            mode: "onTouched"
+        });
+    
+        const submittedData = async (data) => {
+            // Registration API call
+            console.log(data) ; 
+        };
+    
     return (
-        <>
-        
-        </>
-    )
+        <div className="flex items-center justify-center min-h-screen bg-gray-50 px-4">
+            <form onSubmit={handleSubmit(submittedData)}
+                className="flex flex-col gap-4 w-full max-w-sm bg-white border border-gray-200 rounded-2xl p-8 shadow-sm" noValidate>
+    
+                <div className="text-center mb-2">
+                    <h1 className="text-3xl font-bold tracking-tight text-gray-800">
+                        What<span className="text-blue-500">If</span>
+                    </h1>
+                    <p className="text-sm text-gray-500 mt-1">Create your account</p>
+                </div>
+    
+    
+                <div className="flex flex-col gap-1.5">
+                    <label htmlFor="email_id" className="text-sm font-medium text-gray-700">Email</label>
+                    <input id="email_id" {...register("email_id")} type="email" placeholder="Enter your email"
+                        className="input w-full bg-white border-gray-300 text-gray-800 focus:outline-blue-400" />
+                    {errors.email_id && <span className="text-rose-500 text-xs">{errors.email_id.message}</span>}
+                </div>
+    
+                <div className="flex flex-col gap-1.5">
+                    <label htmlFor="password" className="text-sm font-medium text-gray-700">Password</label>
+                    <input id="password" {...register("password")} type="password" placeholder="Enter your password"
+                        className="input w-full bg-white border-gray-300 text-gray-800 focus:outline-blue-400" />
+                    {errors.password && <span className="text-rose-500 text-xs">{errors.password.message}</span>}
+                </div>
+    
+                <button type="submit" disabled={isSubmitting}
+                    className="btn bg-blue-600 hover:bg-blue-700 text-white border-none shadow-none mt-2">
+                    {isSubmitting ? <span className="loading loading-spinner loading-sm"></span> : "LogIn"}
+                </button>
+    
+                
+            </form>
+        </div>
+    );
 }
 
 

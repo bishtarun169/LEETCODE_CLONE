@@ -1,7 +1,7 @@
-import { Routes, Route } from "react-router";
-import Login from "./Pages/Login";
-import Signup from "./Pages/Signup";
-import Home from "./Pages/Home";
+import { Routes, Route , Navigate } from "react-router";
+import Login from "./pages/Login";
+import Signup from "./pages/Signup";
+import Home from "./pages/Home";
 import { checkAuth  } from "./slices/authSlice";
 import { useEffect } from "react";
 import { useSelector , useDispatch } from "react-redux";
@@ -19,9 +19,9 @@ export default function App(){
   return (
     <>
         <Routes>
-            <Route path="/" element = {<Home></Home>}></Route>
-            <Route path="/login" element = {<Login></Login>}></Route>
-            <Route path="/signup" element = {<Signup></Signup>}></Route>
+            <Route path="/" element = {isAuthenticated ? <Home></Home> : <Navigate to="/signup"></Navigate>}></Route>
+            <Route path="/login" element = {isAuthenticated ? <Navigate to = "/"></Navigate>: <Login></Login> }></Route>
+            <Route path="/signup" element = {isAuthenticated ? <Navigate to="/"></Navigate> : <Signup></Signup>}></Route>
         </Routes>
     </>
   )

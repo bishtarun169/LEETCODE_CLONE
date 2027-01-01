@@ -1,6 +1,10 @@
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { z } from "zod";
+import {registerUser} from "../slices/authSlice" ; 
+import { useDispatch, useSelector } from "react-redux";
+import { useNavigate } from "react-router";
+import { useEffect } from "react";
 
 const signupSchema = z.object({
     first_name:z.string()
@@ -19,27 +23,35 @@ const signupSchema = z.object({
                 .regex(/[^A-Za-z0-9\s]/, "At least one special character is required")
 });
 
+
+
+
 function Signup() {
+
+    const dispatch = useDispatch() ; 
+    const navigate = useNavigate() ; 
+    const {isAuthenticated, loading, error } = useSelector((state)=>state.authSlice) ; 
+
     const { register, handleSubmit, formState: { errors, isSubmitting } } = useForm({
         resolver: zodResolver(signupSchema),
         mode: "onTouched"
     });
 
-   const submittedData = async (data) => {
-
-        const prom = new Promise((resolve , reject)=>{
-                setTimeout(()=>{
-                        resolve()  ; 
-                } , 5000) ; 
-        }) 
-    
-        await prom ; 
-        console.log(data);
+   const onSubmit = async (data) => {
+        dispatch(registerUser(data)) ; 
     };
+
+    //after user gets logged in with correct credentials he should be redirected to home page
+    useEffect(()=>{
+        if(isAuthenticated)
+        {
+            navigate('/')
+        }
+    } ,[isAuthenticated,navigate]) //navigagte(is optional here ) but placed here as it is a constant
 
 return (
     <div className="flex items-center justify-center min-h-screen bg-gray-50 px-4">
-        <form onSubmit={handleSubmit(submittedData)}
+        <form onSubmit={handleSubmit(onSubmit)}
             className="flex flex-col gap-4 w-full max-w-sm bg-white border border-gray-200 rounded-2xl p-8 shadow-sm" noValidate>
 
             <div className="text-center mb-2">

@@ -1,10 +1,8 @@
 import axios from 'axios' ; 
-import dotenv from 'dotenv' ;
-dotenv.config() ; 
-
+ 
 
 const axiosClient = axios.create({
-    baseUrl :   process.env.AXIOS_BASE_URL , 
+    baseURL : import.meta.env.VITE_BACKEND_URL , 
     withCredentials : true , 
     header : {
         'Content-Type' : 'application/json'

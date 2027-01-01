@@ -6,15 +6,20 @@ const connectMongoDb = require("./config/db.js") ;
 const {connectRedis} = require("./config/redis.js") ; 
 
 const cookieparser = require("cookie-parser") ; 
+const cors = require("cors") ; 
 
 //routers 
 const authRouter = require("./routes/userAuthentication.js");
 const problemRouter = require("./routes/problemCreator.js") ; 
-const submitRouter =    require("./routes/submit.js"); 
-
-
+const submitRouter = require("./routes/submit.js"); 
 
 const app = express() ; 
+
+app.use(cors({
+    origin : process.env.FRONTEND_ORIGIN_URL,
+    credentials : true,
+}))
+
 app.use(express.json()) ; 
 app.use(cookieparser()) ; 
 

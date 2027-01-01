@@ -1,6 +1,10 @@
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { z } from "zod";
+import { useDispatch , useSelector } from "react-redux";
+import { useNavigate } from "react-router";
+import { loginUser } from "../slices/authSlice";
+
 
 const loginSchema = z.object({
     email_id:  z.email("Invalid email address")
@@ -16,19 +20,34 @@ const loginSchema = z.object({
 
 function Login()
 {
-     const { register, handleSubmit, formState: { errors, isSubmitting } } = useForm({
+     
+    
+    const dispatch = useDispatch() ; 
+    const navigate = useNavigate() ; 
+
+    const {isAuthenticated , loading, error } = useSelector((state)=>state.authSlice) ; 
+
+
+    const { register, handleSubmit, formState: { errors, isSubmitting } } = useForm({
             resolver: zodResolver(loginSchema),
             mode: "onTouched"
         });
     
-        const submittedData = async (data) => {
-            // Registration API call
-            console.log(data) ; 
-        };
+    const onSubmit = async (data) => {
+        dispatch(loginUser(data)) ; 
+    };
+
+    //after user gets logged in with correct credentials he should be redirected to home page
+    useEffect(()=>{
+            if(isAuthenticated)
+            {
+                navigate('/')
+            }
+    } ,[isAuthenticated,navigate])
     
     return (
         <div className="flex items-center justify-center min-h-screen bg-gray-50 px-4">
-            <form onSubmit={handleSubmit(submittedData)}
+            <form onSubmit={handleSubmit(onSubmit)}
                 className="flex flex-col gap-4 w-full max-w-sm bg-white border border-gray-200 rounded-2xl p-8 shadow-sm" noValidate>
     
                 <div className="text-center mb-2">

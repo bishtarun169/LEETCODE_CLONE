@@ -25,9 +25,16 @@ function Signup() {
         mode: "onTouched"
     });
 
-    const submittedData = async (data) => {
-        // Registration API call
-        console.log(data) ; 
+   const submittedData = async (data) => {
+
+        const prom = new Promise((resolve , reject)=>{
+                setTimeout(()=>{
+                        resolve()  ; 
+                } , 5000) ; 
+        }) 
+    
+        await prom ; 
+        console.log(data);
     };
 
 return (

@@ -28,15 +28,26 @@ const register = async (req , res) =>{
         const token =  jwt.sign({_id : userRegisterd._id , role:`user` ,  email_id : req.body.email_id}, process.env.JWT_SECRET_KEY , {expiresIn : 60*60 }) ; 
         res.cookie(`token` , token , {maxAge : 60*60*1000}) ; //remove the jwt from cookie after 1hr from frontend client browser
 
+        //some data that is needed for frontend to display after register
+        const reply = {
+            emailId : userRegisterd.email_Id ,
+            firstName : userRegisterd.first_Name , 
+            _id : userRegisterd._id 
+        } ; 
+
         //successfull response
-        res.status(201).send('User Created successfully') ; 
+        res.status(200).json({
+            user : reply , 
+            message : "User Registered Successfully"
+        })
+        
     }
     catch(err)
     {
-         console.log("Controllers.userAuthenticate.register Controller error") ; 
-            res.status(400).json({
-                error : `Error : ${err}`
-            }) ; 
+        console.log("Controllers.userAuthenticate.register Controller error") ; 
+        res.status(400).json({
+            error : `Error : ${err}`
+        }) ; 
     }
 }
 
@@ -66,7 +77,18 @@ const login = async (req  , res)=>{
         const token =  jwt.sign({_id : user._id ,role : user.role ,  email_id : req.body.email_id}, process.env.JWT_SECRET_KEY , {expiresIn : 60*60 }) ; 
         res.cookie(`token` , token , {maxAge : 60*60*1000}) ; //remove the jwt from cookie after 1hr from frontend client browser
 
-        res.status(200).send("login successfull") ;  
+        //frontend required data to display to user
+        const reply = {
+            emailId : user.email_Id ,
+            firstName : user.first_Name , 
+            _id : user._id 
+        } ; 
+
+        //successfull response
+        res.status(200).json({
+            user : reply , 
+            message : "Login successfull"
+        })
     }
     catch(err)
     {
@@ -155,4 +177,18 @@ const deleteProfile = async(req , res)=>{
     }
 }
 
-module.exports = {register , login , logout , adminRegister , deleteProfile} ; 
+const checkUser = (req, res)=>{
+    
+    const reply = {
+        emailId : req.result.email_Id ,
+        firstName : req.result.first_Name , 
+        _id : req.result._id 
+    } ; 
+
+    res.status(200).json({
+        user : reply , 
+        message : "Valid user"
+    })
+}
+
+module.exports = {register , login , logout , adminRegister , deleteProfile , checkUser} ; 
